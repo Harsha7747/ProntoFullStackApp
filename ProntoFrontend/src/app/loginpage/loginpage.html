@@ -1,0 +1,16 @@
+<div class="login-container">
+    <div class="login-card">
+        <h2 class="text-center mb-4 fw-bold" style="color: #4a5568;">Welcome Back</h2>
+        <form (ngSubmit)="Login()" [formGroup]="loginform">
+            <div class="mb-3">
+                <label class="form-label fw-semibold" style="color: #718096; font-size: 0.9rem;" >Name</label>
+                <input type="text" class="form-control" formControlName="email" placeholder="Enter name">
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-semibold" style="color: #718096; font-size: 0.9rem;">Password</label>
+                <input type="password" class="form-control" formControlName="password" placeholder="Enter password">
+            </div>
+            <button type="submit" class="btn btn-submit w-100">Submit</button>
+        </form>
+    </div>
+</div>

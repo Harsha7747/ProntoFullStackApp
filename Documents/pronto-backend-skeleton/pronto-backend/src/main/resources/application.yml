@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: pronto-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pronto
+    username: pronto_user
+    password: pronto_pass
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # 'validate' checks your JPA entities against the Part 5 DDL and fails
+      # loudly on mismatch, instead of silently changing your schema.
+      # Never use 'update' or 'create-drop' outside of quick local experiments.
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.pronto.backend: DEBUG

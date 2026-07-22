@@ -1,0 +1,14 @@
+
+<div class="dflex">
+  <a routerLink="/login">Login</a>
+  <a href="" routerLink="/reg">Register</a>
+  <input type="text" (input)="typing($event)">
+  <select name="page" id="" (change)="takedata($event)" >
+    <option value="login">login page</option>
+    <option value="reg">Register</option>
+  </select>
+</div>
+<div>
+  <input type="text" (keyup.enter)="open()">
+</div>
+<router-outlet />

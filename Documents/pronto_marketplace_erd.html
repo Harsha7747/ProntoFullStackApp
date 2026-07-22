@@ -1,0 +1,202 @@
+<style>
+#erd svg.erDiagram .divider path { stroke-opacity: 0.5; }
+#erd svg.erDiagram .row-rect-odd path,
+#erd svg.erDiagram .row-rect-odd rect,
+#erd svg.erDiagram .row-rect-even path,
+#erd svg.erDiagram .row-rect-even rect { stroke: none !important; }
+</style>
+<h2 class="sr-only">Entity relationship diagram for the on-demand micro-chore marketplace: users, addresses, chores, bookings, dispatch, payments, wallet, and ratings</h2>
+<div id="erd"></div>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: '"Anthropic Sans", sans-serif',
+  themeVariables: {
+    darkMode: dark,
+    fontSize: '13px',
+    fontFamily: '"Anthropic Sans", sans-serif',
+    lineColor: dark ? '#9c9a92' : '#73726c',
+    textColor: dark ? '#c2c0b6' : '#3d3d3a',
+  },
+});
+const src = `erDiagram
+  USERS ||--o| CUSTOMER_PROFILES : has
+  USERS ||--o| PRO_PROFILES : has
+  CUSTOMER_PROFILES ||--o{ ADDRESSES : owns
+  CUSTOMER_PROFILES ||--o{ BOOKINGS : places
+  CUSTOMER_PROFILES ||--o{ SUBSCRIPTIONS : owns
+  PRO_PROFILES ||--o{ BOOKINGS : fulfills
+  PRO_PROFILES ||--o{ DISPATCH_ATTEMPTS : receives
+  PRO_PROFILES ||--o{ WALLET_LEDGER : accrues
+  SUBSCRIPTIONS ||--o{ SUBSCRIPTION_ITEMS : contains
+  SUBSCRIPTIONS ||--o{ BOOKINGS : generates
+  ADDRESSES ||--o{ BOOKINGS : delivered_to
+  CHORES ||--o{ BOOKING_ITEMS : referenced_by
+  CHORES ||--o{ SUBSCRIPTION_ITEMS : referenced_by
+  BOOKINGS ||--o{ BOOKING_ITEMS : contains
+  BOOKINGS ||--o{ DISPATCH_ATTEMPTS : triggers
+  BOOKINGS ||--o{ TASK_CHECKLIST_ITEMS : has
+  BOOKINGS ||--o{ TASK_PHOTOS : has
+  BOOKINGS ||--|| PAYMENTS : paid_via
+  BOOKINGS ||--o| WALLET_LEDGER : generates
+  BOOKINGS ||--o| RATINGS : reviewed_by
+
+  USERS {
+    uuid id PK
+    string phone_number UK
+    boolean otp_verified
+    string role
+    timestamp created_at
+  }
+  CUSTOMER_PROFILES {
+    uuid id PK
+    uuid user_id FK
+    string full_name
+    string email
+    timestamp created_at
+  }
+  PRO_PROFILES {
+    uuid id PK
+    uuid user_id FK
+    string full_name
+    string kyc_status
+    string kyc_doc_url
+    boolean is_online
+    decimal current_lat
+    decimal current_lng
+    decimal rating_avg
+    decimal wallet_balance
+  }
+  ADDRESSES {
+    uuid id PK
+    uuid customer_id FK
+    string label
+    string apartment_no
+    decimal lat
+    decimal lng
+    boolean is_default
+  }
+  CHORES {
+    uuid id PK
+    string name
+    string category
+    decimal base_price
+    int est_minutes
+    boolean is_active
+  }
+  SUBSCRIPTIONS {
+    uuid id PK
+    uuid customer_id FK
+    string frequency
+    string status
+    date start_date
+    date end_date
+  }
+  SUBSCRIPTION_ITEMS {
+    uuid id PK
+    uuid subscription_id FK
+    uuid chore_id FK
+    int quantity
+  }
+  BOOKINGS {
+    uuid id PK
+    uuid customer_id FK
+    uuid address_id FK
+    uuid pro_id FK
+    uuid subscription_id FK
+    string booking_type
+    string status
+    timestamp scheduled_at
+    decimal total_amount
+    timestamp created_at
+  }
+  BOOKING_ITEMS {
+    uuid id PK
+    uuid booking_id FK
+    uuid chore_id FK
+    string chore_name_snapshot
+    decimal price_at_booking
+  }
+  DISPATCH_ATTEMPTS {
+    uuid id PK
+    uuid booking_id FK
+    uuid pro_id FK
+    string status
+    timestamp sent_at
+    timestamp responded_at
+    int sequence_no
+  }
+  TASK_CHECKLIST_ITEMS {
+    uuid id PK
+    uuid booking_id FK
+    uuid booking_item_id FK
+    boolean is_checked
+    timestamp checked_at
+  }
+  TASK_PHOTOS {
+    uuid id PK
+    uuid booking_id FK
+    string photo_url
+    timestamp uploaded_at
+  }
+  PAYMENTS {
+    uuid id PK
+    uuid booking_id FK
+    decimal amount
+    string status
+    string gateway
+    string gateway_txn_id
+    timestamp held_at
+    timestamp released_at
+  }
+  WALLET_LEDGER {
+    uuid id PK
+    uuid pro_id FK
+    uuid booking_id FK
+    string entry_type
+    decimal amount
+    decimal commission_deducted
+    timestamp created_at
+  }
+  RATINGS {
+    uuid id PK
+    uuid booking_id FK
+    uuid customer_id FK
+    uuid pro_id FK
+    int stars
+    decimal tip_amount
+    string review_text
+    timestamp created_at
+  }
+`;
+const { svg } = await mermaid.render('erd-svg', src);
+document.getElementById('erd').innerHTML = svg;
+
+document.querySelectorAll('#erd svg.erDiagram .node').forEach(node => {
+  const firstPath = node.querySelector('path[d]');
+  if (!firstPath) return;
+  const d = firstPath.getAttribute('d');
+  const nums = d.match(/-?[\d.]+/g)?.map(Number);
+  if (!nums || nums.length < 8) return;
+  const xs = [nums[0], nums[2], nums[4], nums[6]];
+  const ys = [nums[1], nums[3], nums[5], nums[7]];
+  const x = Math.min(...xs), y = Math.min(...ys);
+  const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  rect.setAttribute('x', x); rect.setAttribute('y', y);
+  rect.setAttribute('width', w); rect.setAttribute('height', h);
+  rect.setAttribute('rx', '8');
+  for (const a of ['fill', 'stroke', 'stroke-width', 'class', 'style']) {
+    if (firstPath.hasAttribute(a)) rect.setAttribute(a, firstPath.getAttribute(a));
+  }
+  firstPath.replaceWith(rect);
+});
+
+document.querySelectorAll('#erd svg.erDiagram .row-rect-odd path, #erd svg.erDiagram .row-rect-even path').forEach(p => {
+  p.setAttribute('stroke', 'none');
+});
+</script>
